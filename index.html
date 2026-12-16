@@ -159,6 +159,13 @@
 
     <h2>Watermark (Opsional)</h2>
     <input type="text" id="watermark" placeholder="Nama atau username, mis. @namakamu" maxlength="60">
+    <div class="row" id="wmPosRow" style="margin-top:10px">
+      <button type="button" class="chip active" data-wmpos="bottom-center">Bawah tengah</button>
+      <button type="button" class="chip" data-wmpos="bottom-right">Pojok kanan bawah</button>
+      <button type="button" class="chip" data-wmpos="bottom-left">Pojok kiri bawah</button>
+      <button type="button" class="chip" data-wmpos="top-right">Pojok kanan atas</button>
+      <button type="button" class="chip" data-wmpos="top-left">Pojok kiri atas</button>
+    </div>
 
     <button type="button" class="btn-download" id="downloadBtn">Download PNG</button>
     <div class="btn-row">
@@ -193,7 +200,7 @@
   ];
   var DEFAULTS = {
     text: "", align: "center", font: "Caveat", bg: "#DCEBFA",
-    autoText: true, textColor: "#1c2b3a", ratio: "1:1", watermark: ""
+    autoText: true, textColor: "#1c2b3a", ratio: "1:1", watermark: "", wmPos: "bottom-center"
   };
   var state = Object.assign({}, DEFAULTS);
 
@@ -207,6 +214,7 @@
     textPicker: document.getElementById("textPicker"),
     ratioRow: document.getElementById("ratioRow"),
     watermark: document.getElementById("watermark"),
+    wmPosRow: document.getElementById("wmPosRow"),
     download: document.getElementById("downloadBtn"),
     clear: document.getElementById("clearBtn"),
     reset: document.getElementById("resetBtn"),
@@ -312,12 +320,28 @@
     });
 
     if (hasWatermark) {
-      var wmSize = Math.max(26, Math.min(W, H) * 0.028);
+      var corner = state.wmPos !== "bottom-center";
+      var wmSize = Math.max(22, Math.min(W, H) * (corner ? 0.022 : 0.028));
       ctx.font = "500 " + wmSize + "px 'Poppins', sans-serif";
-      ctx.textAlign = "center";
-      ctx.globalAlpha = 0.72;
+      ctx.globalAlpha = corner ? 0.65 : 0.72;
       ctx.fillStyle = textColor;
-      ctx.fillText(state.watermark.trim(), W / 2, H - H * 0.055);
+      var edgeX = W * 0.04, edgeY = H * 0.045;
+      if (state.wmPos === "bottom-right") {
+        ctx.textAlign = "right";
+        ctx.fillText(state.watermark.trim(), W - edgeX, H - edgeY);
+      } else if (state.wmPos === "bottom-left") {
+        ctx.textAlign = "left";
+        ctx.fillText(state.watermark.trim(), edgeX, H - edgeY);
+      } else if (state.wmPos === "top-right") {
+        ctx.textAlign = "right";
+        ctx.fillText(state.watermark.trim(), W - edgeX, edgeY);
+      } else if (state.wmPos === "top-left") {
+        ctx.textAlign = "left";
+        ctx.fillText(state.watermark.trim(), edgeX, edgeY);
+      } else {
+        ctx.textAlign = "center";
+        ctx.fillText(state.watermark.trim(), W / 2, H - H * 0.055);
+      }
       ctx.globalAlpha = 1;
     }
 
@@ -377,6 +401,7 @@
   });
   chipGroup(els.alignRow, "align", function (v) { state.align = v; });
   chipGroup(els.ratioRow, "ratio", function (v) { state.ratio = v; });
+  chipGroup(els.wmPosRow, "wmpos", function (v) { state.wmPos = v; });
   els.font.addEventListener("change", function () {
     state.font = els.font.value;
     renderWhenFontReady();
@@ -420,6 +445,7 @@
     syncSwatches();
     syncChips(els.alignRow, "align", state.align);
     syncChips(els.ratioRow, "ratio", state.ratio);
+    syncChips(els.wmPosRow, "wmpos", state.wmPos);
     renderWhenFontReady();
   });
 
