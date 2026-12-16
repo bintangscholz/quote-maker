@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quote Maker — Buat Gambar Kutipan Gratis</title>
+<meta name="description" content="Quote Maker: buat gambar kutipan sendiri secara gratis. Ketik tulisan, pilih font, warna background, dan rasio gambar, lalu unduh hasilnya dalam format PNG.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&family=Kalam:wght@400;700&family=Handlee&family=Poppins:wght@400;600&family=Montserrat:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #eef3f9; --card: #ffffff; --ink: #1c2b3a; --muted: #64788c;
+    --blue: #2f7fd0; --blue-dark: #1f63a8; --line: #dbe5f0; --soft: #f4f8fc;
+  }
+  body {
+    font-family: "Poppins", system-ui, sans-serif; background: var(--bg); color: var(--ink);
+    min-height: 100vh; padding: 20px 14px 36px;
+  }
+  header { text-align: center; max-width: 760px; margin: 6px auto 20px; }
+  header h1 { font-size: clamp(26px, 5vw, 38px); font-weight: 700; letter-spacing: .2px; }
+  header h1 span { color: var(--blue); }
+  header p { color: var(--muted); margin-top: 6px; font-size: 15px; line-height: 1.55; }
+  .layout {
+    display: grid; grid-template-columns: 380px 1fr; gap: 18px;
+    max-width: 1120px; margin: 0 auto; align-items: start;
+  }
+  .panel, .preview-box {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 18px; box-shadow: 0 6px 24px rgba(31, 72, 117, .07);
+  }
+  .panel h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); margin: 16px 0 8px; }
+  .panel h2:first-child { margin-top: 0; }
+  textarea, input[type="text"] {
+    width: 100%; border: 1.5px solid var(--line); border-radius: 10px; padding: 11px 12px;
+    font-family: inherit; font-size: 15px; color: var(--ink); background: var(--soft);
+    outline: none; transition: border-color .15s;
+  }
+  textarea { min-height: 104px; resize: vertical; line-height: 1.5; }
+  textarea:focus, input[type="text"]:focus { border-color: var(--blue); background: #fff; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .chip {
+    border: 1.5px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px;
+    padding: 7px 14px; font-family: inherit; font-size: 14px; cursor: pointer; transition: all .15s;
+  }
+  .chip:hover { border-color: var(--blue); }
+  .chip.active { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+  .swatches { display: flex; gap: 9px; flex-wrap: wrap; align-items: center; }
+  .swatch {
+    width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--line);
+    cursor: pointer; padding: 0; transition: transform .12s, border-color .12s;
+  }
+  .swatch:hover { transform: scale(1.1); }
+  .swatch.active { border-color: var(--blue); box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--blue); }
+  .picker-wrap { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+  input[type="color"] {
+    width: 40px; height: 36px; border: 1.5px solid var(--line); border-radius: 10px;
+    padding: 2px; background: #fff; cursor: pointer;
+  }
+  select {
+    width: 100%; border: 1.5px solid var(--line); border-radius: 10px; padding: 11px 12px;
+    font-family: inherit; font-size: 15px; color: var(--ink); background: var(--soft); outline: none;
+  }
+  select:focus { border-color: var(--blue); background: #fff; }
+  label.check { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; color: var(--ink); }
+  label.check input { width: 17px; height: 17px; accent-color: var(--blue); cursor: pointer; }
+  .btn-download {
+    width: 100%; margin-top: 20px; background: var(--blue); color: #fff; border: none;
+    border-radius: 12px; padding: 15px; font-family: inherit; font-size: 17px; font-weight: 600;
+    cursor: pointer; transition: background .15s, transform .1s;
+  }
+  .btn-download:hover { background: var(--blue-dark); }
+  .btn-download:active { transform: scale(.985); }
+  .btn-row { display: flex; gap: 8px; margin-top: 10px; }
+  .btn-ghost {
+    flex: 1; background: #fff; border: 1.5px solid var(--line); color: var(--ink);
+    border-radius: 12px; padding: 11px; font-family: inherit; font-size: 14px; cursor: pointer;
+  }
+  .btn-ghost:hover { border-color: var(--blue); color: var(--blue-dark); }
+  .msg { min-height: 20px; margin-top: 10px; font-size: 14px; color: #c0392b; text-align: center; }
+  .preview-box { position: sticky; top: 16px; }
+  .preview-box h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); margin-bottom: 12px; }
+  .canvas-wrap {
+    display: flex; justify-content: center; align-items: center;
+    background: repeating-conic-gradient(#e7eef6 0% 25%, #f7fafd 0% 50%) 0 0 / 22px 22px;
+    border: 1px solid var(--line); border-radius: 12px; padding: 16px; min-height: 300px;
+  }
+  canvas#preview {
+    max-width: 100%; max-height: 68vh; width: auto; height: auto; display: block;
+    border-radius: 6px; box-shadow: 0 10px 34px rgba(20, 45, 75, .22);
+  }
+  .size-note { text-align: center; color: var(--muted); font-size: 13px; margin-top: 10px; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 26px; line-height: 1.6; }
+  footer a { color: var(--blue-dark); text-decoration: none; }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+    .preview-box { position: static; order: -1; }
+    canvas#preview { max-height: 52vh; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Quote <span>Maker</span></h1>
+  <p>Buat gambar kutipanmu sendiri, gratis dan tanpa daftar. Ketik tulisan, pilih font dan warna, atur rasio, lalu unduh hasilnya sebagai PNG.</p>
+</header>
+
+<div class="layout">
+  <section class="panel" aria-label="Panel pengaturan">
+    <h2>Tulisan Quote</h2>
+    <textarea id="quoteText" placeholder="Tulis kutipanmu di sini...&#10;Contoh: Hidup itu seperti laut, kadang tenang kadang bergelombang."></textarea>
+
+    <h2>Perataan Tulisan</h2>
+    <div class="row" id="alignRow">
+      <button type="button" class="chip active" data-align="center">Center</button>
+      <button type="button" class="chip" data-align="left">Left</button>
+    </div>
+
+    <h2>Font</h2>
+    <select id="fontSelect" aria-label="Pilih font">
+      <optgroup label="HANDWRITING">
+        <option value="Caveat" selected>Caveat</option>
+        <option value="Patrick Hand">Patrick Hand</option>
+        <option value="Kalam">Kalam</option>
+        <option value="Handlee">Handlee</option>
+      </optgroup>
+      <optgroup label="FORMAL">
+        <option value="Poppins">Poppins</option>
+        <option value="Montserrat">Montserrat</option>
+        <option value="Playfair Display">Playfair Display</option>
+        <option value="Lora">Lora</option>
+      </optgroup>
+    </select>
+
+    <h2>Warna Background</h2>
+    <div class="swatches" id="bgSwatches"></div>
+    <div class="row" style="margin-top:10px">
+      <span class="picker-wrap">Warna bebas:
+        <input type="color" id="bgPicker" value="#dceBFA" aria-label="Pilih warna background sendiri">
+      </span>
+    </div>
+
+    <h2>Warna Tulisan</h2>
+    <div class="row">
+      <label class="check"><input type="checkbox" id="autoTextColor" checked> Otomatis (kontras)</label>
+      <span class="picker-wrap">Manual:
+        <input type="color" id="textPicker" value="#1c2b3a" aria-label="Pilih warna tulisan sendiri">
+      </span>
+    </div>
+
+    <h2>Rasio Gambar</h2>
+    <div class="row" id="ratioRow">
+      <button type="button" class="chip active" data-ratio="1:1">1:1 Square</button>
+      <button type="button" class="chip" data-ratio="2:3">2:3 Portrait</button>
+      <button type="button" class="chip" data-ratio="16:9">16:9 Landscape</button>
+    </div>
+
+    <h2>Watermark (Opsional)</h2>
+    <input type="text" id="watermark" placeholder="Nama atau username, mis. @namakamu" maxlength="60">
+
+    <button type="button" class="btn-download" id="downloadBtn">Download PNG</button>
+    <div class="btn-row">
+      <button type="button" class="btn-ghost" id="clearBtn">Clear</button>
+      <button type="button" class="btn-ghost" id="resetBtn">Reset</button>
+    </div>
+    <p class="msg" id="msg" role="alert"></p>
+  </section>
+
+  <section class="preview-box" aria-label="Preview gambar">
+    <h2>Preview</h2>
+    <div class="canvas-wrap">
+      <canvas id="preview" width="1600" height="1600"></canvas>
+    </div>
+    <p class="size-note" id="sizeNote"></p>
+  </section>
+</div>
+
+<footer>
+  Quote Maker — gratis, tanpa login, semua proses berjalan di browser kamu.<br>
+  <a href="https://bintangscholz.github.io/">bintangscholz.github.io</a>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var RATIOS = { "1:1": [1600, 1600], "2:3": [1280, 1920], "16:9": [1920, 1080] };
+  var BG_PRESETS = [
+    ["Putih", "#FFFFFF"], ["Off White", "#F8F7F3"], ["Abu-abu muda", "#E8EDF3"],
+    ["Biru muda", "#DCEBFA"], ["Navy", "#182338"], ["Hitam", "#000000"], ["Beige", "#E8DDCE"]
+  ];
+  var DEFAULTS = {
+    text: "", align: "center", font: "Caveat", bg: "#DCEBFA",
+    autoText: true, textColor: "#1c2b3a", ratio: "1:1", watermark: ""
+  };
+  var state = Object.assign({}, DEFAULTS);
+
+  var els = {
+    text: document.getElementById("quoteText"),
+    alignRow: document.getElementById("alignRow"),
+    font: document.getElementById("fontSelect"),
+    swatches: document.getElementById("bgSwatches"),
+    bgPicker: document.getElementById("bgPicker"),
+    autoText: document.getElementById("autoTextColor"),
+    textPicker: document.getElementById("textPicker"),
+    ratioRow: document.getElementById("ratioRow"),
+    watermark: document.getElementById("watermark"),
+    download: document.getElementById("downloadBtn"),
+    clear: document.getElementById("clearBtn"),
+    reset: document.getElementById("resetBtn"),
+    msg: document.getElementById("msg"),
+    canvas: document.getElementById("preview"),
+    sizeNote: document.getElementById("sizeNote")
+  };
+
+  function hexToRgb(hex) {
+    hex = hex.replace("#", "");
+    if (hex.length === 3) hex = hex.split("").map(function (c) { return c + c; }).join("");
+    var n = parseInt(hex, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function luminance(hex) {
+    var rgb = hexToRgb(hex).map(function (v) {
+      v /= 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+  }
+  function contrastTextColor(bg) {
+    return luminance(bg) > 0.35 ? "#1c2b3a" : "#ffffff";
+  }
+  function currentTextColor() {
+    return state.autoText ? contrastTextColor(state.bg) : state.textColor;
+  }
+
+  function wrapLines(ctx, text, maxWidth) {
+    var out = [];
+    text.split("\n").forEach(function (paragraph) {
+      var words = paragraph.trim().split(/\s+/).filter(Boolean);
+      if (!words.length) { out.push(""); return; }
+      var line = words[0];
+      for (var i = 1; i < words.length; i++) {
+        var test = line + " " + words[i];
+        if (ctx.measureText(test).width <= maxWidth) {
+          line = test;
+        } else {
+          out.push(line);
+          line = words[i];
+          while (ctx.measureText(line).width > maxWidth && line.length > 1) {
+            var cut = line.length - 1;
+            while (cut > 1 && ctx.measureText(line.slice(0, cut)).width > maxWidth) cut--;
+            out.push(line.slice(0, cut));
+            line = line.slice(cut);
+          }
+        }
+      }
+      out.push(line);
+    });
+    while (out.length && out[out.length - 1] === "") out.pop();
+    while (out.length && out[0] === "") out.shift();
+    return out.length ? out : [""];
+  }
+
+  function fontString(size) {
+    var weight = (state.font === "Caveat" || state.font === "Kalam" ||
+                  state.font === "Montserrat" || state.font === "Playfair Display") ? "700 " : "";
+    return weight + size + "px '" + state.font + "', sans-serif";
+  }
+
+  function render() {
+    var dims = RATIOS[state.ratio];
+    var W = dims[0], H = dims[1];
+    var canvas = els.canvas;
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    var ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = state.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    var textColor = currentTextColor();
+    var padX = W * 0.09;
+    var maxWidth = W - padX * 2;
+    var hasWatermark = state.watermark.trim().length > 0;
+    var maxTextHeight = H * (hasWatermark ? 0.72 : 0.8);
+    var text = state.text.trim() ? state.text : "Tulis kutipanmu di sini...";
+
+    var lo = 18, hi = Math.min(W, H) * 0.34, best = lo, bestLines = [text];
+    for (var iter = 0; iter < 24; iter++) {
+      var size = (lo + hi) / 2;
+      ctx.font = fontString(size);
+      var lines = wrapLines(ctx, text, maxWidth);
+      var lineHeight = size * 1.32;
+      var fits = lines.length * lineHeight <= maxTextHeight &&
+        lines.every(function (l) { return ctx.measureText(l).width <= maxWidth; });
+      if (fits) { best = size; bestLines = lines; lo = size; } else { hi = size; }
+    }
+
+    var lineHeight = best * 1.32;
+    var blockHeight = bestLines.length * lineHeight;
+    var centerY = hasWatermark ? H * 0.46 : H * 0.5;
+    var startY = centerY - blockHeight / 2 + lineHeight / 2;
+
+    ctx.font = fontString(best);
+    ctx.fillStyle = textColor;
+    ctx.textBaseline = "middle";
+    ctx.textAlign = state.align;
+    var x = state.align === "left" ? padX : W / 2;
+    bestLines.forEach(function (line, i) {
+      ctx.fillText(line, x, startY + i * lineHeight);
+    });
+
+    if (hasWatermark) {
+      var wmSize = Math.max(26, Math.min(W, H) * 0.028);
+      ctx.font = "500 " + wmSize + "px 'Poppins', sans-serif";
+      ctx.textAlign = "center";
+      ctx.globalAlpha = 0.72;
+      ctx.fillStyle = textColor;
+      ctx.fillText(state.watermark.trim(), W / 2, H - H * 0.055);
+      ctx.globalAlpha = 1;
+    }
+
+    els.sizeNote.textContent = "Ukuran hasil unduhan: " + W + " × " + H + " px (PNG)";
+  }
+
+  function renderWhenFontReady() {
+    if (document.fonts && document.fonts.load) {
+      document.fonts.load(fontString(60)).then(render).catch(render);
+      document.fonts.load("500 40px 'Poppins'").then(render).catch(function () {});
+    }
+    render();
+  }
+
+  BG_PRESETS.forEach(function (preset) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "swatch" + (preset[1].toLowerCase() === state.bg.toLowerCase() ? " active" : "");
+    b.style.background = preset[1];
+    b.title = preset[0] + " (" + preset[1] + ")";
+    b.setAttribute("aria-label", "Background " + preset[0]);
+    b.dataset.color = preset[1];
+    b.addEventListener("click", function () {
+      state.bg = preset[1];
+      els.bgPicker.value = preset[1];
+      syncSwatches();
+      render();
+    });
+    els.swatches.appendChild(b);
+  });
+  function syncSwatches() {
+    Array.prototype.forEach.call(els.swatches.children, function (b) {
+      b.classList.toggle("active", b.dataset.color.toLowerCase() === state.bg.toLowerCase());
+    });
+  }
+
+  function chipGroup(row, attr, apply) {
+    row.addEventListener("click", function (e) {
+      var btn = e.target.closest(".chip");
+      if (!btn) return;
+      Array.prototype.forEach.call(row.children, function (c) { c.classList.remove("active"); });
+      btn.classList.add("active");
+      apply(btn.dataset[attr]);
+      render();
+    });
+  }
+  function syncChips(row, attr, value) {
+    Array.prototype.forEach.call(row.children, function (c) {
+      c.classList.toggle("active", c.dataset[attr] === value);
+    });
+  }
+
+  els.text.addEventListener("input", function () {
+    state.text = els.text.value;
+    els.msg.textContent = "";
+    render();
+  });
+  chipGroup(els.alignRow, "align", function (v) { state.align = v; });
+  chipGroup(els.ratioRow, "ratio", function (v) { state.ratio = v; });
+  els.font.addEventListener("change", function () {
+    state.font = els.font.value;
+    renderWhenFontReady();
+  });
+  els.bgPicker.addEventListener("input", function () {
+    state.bg = els.bgPicker.value;
+    syncSwatches();
+    render();
+  });
+  els.autoText.addEventListener("change", function () {
+    state.autoText = els.autoText.checked;
+    render();
+  });
+  els.textPicker.addEventListener("input", function () {
+    state.textColor = els.textPicker.value;
+    if (state.autoText) { state.autoText = false; els.autoText.checked = false; }
+    render();
+  });
+  els.watermark.addEventListener("input", function () {
+    state.watermark = els.watermark.value;
+    render();
+  });
+
+  els.clear.addEventListener("click", function () {
+    state.text = "";
+    els.text.value = "";
+    els.msg.textContent = "";
+    render();
+    els.text.focus();
+  });
+
+  els.reset.addEventListener("click", function () {
+    state = Object.assign({}, DEFAULTS);
+    els.text.value = "";
+    els.font.value = state.font;
+    els.bgPicker.value = state.bg;
+    els.autoText.checked = true;
+    els.textPicker.value = state.textColor;
+    els.watermark.value = "";
+    els.msg.textContent = "";
+    syncSwatches();
+    syncChips(els.alignRow, "align", state.align);
+    syncChips(els.ratioRow, "ratio", state.ratio);
+    renderWhenFontReady();
+  });
+
+  els.download.addEventListener("click", function () {
+    if (!state.text.trim()) {
+      els.msg.textContent = "Tulis dulu kutipanmu sebelum mengunduh ya.";
+      els.text.focus();
+      return;
+    }
+    els.msg.textContent = "";
+    var doDownload = function () {
+      render();
+      els.canvas.toBlob(function (blob) {
+        if (!blob) {
+          els.msg.textContent = "Maaf, gambar gagal dibuat. Coba lagi ya.";
+          return;
+        }
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "quote-image.png";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      }, "image/png");
+    };
+    if (document.fonts && document.fonts.ready) {
+      Promise.all([
+        document.fonts.load(fontString(60)),
+        document.fonts.load("500 40px 'Poppins'")
+      ]).then(function () { return document.fonts.ready; })
+        .then(doDownload).catch(doDownload);
+    } else {
+      doDownload();
+    }
+  });
+
+  render();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(render);
+  }
+})();
+</script>
+</body>
+</html>
