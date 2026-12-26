@@ -7,7 +7,7 @@
 <meta name="description" content="Quote Maker: buat gambar kutipan sendiri secara gratis. Ketik tulisan, pilih font, warna background, dan rasio gambar, lalu unduh hasilnya dalam format PNG.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&family=Kalam:wght@400;700&family=Handlee&family=Delius&family=Itim&family=Coming+Soon&family=Short+Stack&family=Gaegu:wght@400;700&family=Comic+Neue:wght@400;700&family=Poppins:wght@400;600&family=Montserrat:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&family=Kalam:wght@400;700&family=Handlee&family=Delius&family=Itim&family=Coming+Soon&family=Short+Stack&family=Gaegu:wght@400;700&family=Comic+Neue:ital,wght@0,300;0,400;1,300;1,400;1,700&family=Poppins:wght@400;600&family=Montserrat:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
@@ -131,6 +131,10 @@
         <option value="Short Stack">Short Stack</option>
         <option value="Gaegu">Gaegu</option>
         <option value="Comic Neue">Comic Neue</option>
+        <option value="Comic Neue" data-weight="300">Comic Neue Light</option>
+        <option value="Comic Neue" data-style="italic">Comic Neue Italic</option>
+        <option value="Comic Neue" data-weight="300" data-style="italic">Comic Neue Light Italic</option>
+        <option value="Comic Neue" data-weight="700" data-style="italic">Comic Neue Bold Italic</option>
       </optgroup>
       <optgroup label="FORMAL">
         <option value="Poppins">Poppins</option>
@@ -205,7 +209,7 @@
     ["Biru muda", "#DCEBFA"], ["Navy", "#182338"], ["Hitam", "#000000"], ["Beige", "#E8DDCE"]
   ];
   var DEFAULTS = {
-    text: "", align: "center", font: "Caveat", bg: "#DCEBFA",
+    text: "", align: "center", font: "Caveat", fontWeight: "", fontStyle: "", bg: "#DCEBFA",
     autoText: true, textColor: "#1c2b3a", ratio: "1:1", watermark: "", wmPos: "bottom-center"
   };
   var state = Object.assign({}, DEFAULTS);
@@ -278,9 +282,10 @@
   }
 
   function fontString(size) {
-    var weight = (state.font === "Caveat" || state.font === "Kalam" ||
-                  state.font === "Montserrat" || state.font === "Playfair Display") ? "700 " : "";
-    return weight + size + "px '" + state.font + "', sans-serif";
+    var weight = state.fontWeight ? state.fontWeight + " " : ((state.font === "Caveat" || state.font === "Kalam" ||
+                  state.font === "Montserrat" || state.font === "Playfair Display") ? "700 " : "");
+    var style = state.fontStyle ? state.fontStyle + " " : "";
+    return style + weight + size + "px '" + state.font + "', sans-serif";
   }
 
   function render() {
@@ -410,6 +415,9 @@
   chipGroup(els.wmPosRow, "wmpos", function (v) { state.wmPos = v; });
   els.font.addEventListener("change", function () {
     state.font = els.font.value;
+    var opt = els.font.selectedOptions[0];
+    state.fontWeight = opt && opt.dataset.weight ? opt.dataset.weight : "";
+    state.fontStyle = opt && opt.dataset.style ? opt.dataset.style : "";
     renderWhenFontReady();
   });
   els.bgPicker.addEventListener("input", function () {
